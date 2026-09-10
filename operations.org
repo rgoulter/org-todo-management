@@ -1,0 +1,276 @@
+#+TITLE: Operations
+#+OPTIONS: toc:2 num:nil
+
+Emacs is the CLI.
+Interactive keys and =emacs --batch= call the same Org functions
+ on the same files.
+
+Drive query and mutate through Emacs.
+Regex over =.org= files is fine for a quick look (=rg=);
+ writes go through Org so drawers, logging, and IDs stay well-formed.
+
+A runnable session of the same verbs lives in
+ [[https://github.com/rgoulter/emacs-org-task-management-demo][emacs-org-task-management-demo]].
+This page is the reminder.
+
+* Setup for batch
+
+Point Org at the working tree's item files.
+Example: every =.org= under =items/=, from the working-tree root:
+
+#+BEGIN_SRC shell
+emacs --batch --eval '(progn
+  (require (quote org))
+  (require (quote org-agenda))
+  (setq org-agenda-files
+        (directory-files-recursively
+         (expand-file-name "items") "\\.org$")))'
+#+END_SRC
+
+In-buffer =#+TODO:= on those files still applies.
+For a custom sequence in a =emacs -Q= batch run,
+ set =org-todo-keywords= as well, or rely on the file-local line.
+
+A working tree typically keeps this in a few lines of elisp
+ loaded with =--load=.
+
+* Interactive keys
+
+| Job | Key / command |
+|-----+---------------|
+| Cycle TODO | =C-c C-t= / =org-todo= |
+| Tags | =C-c C-q= / =org-set-tags-command= |
+| Property | =C-c C-x p= / =org-set-property= |
+| Schedule | =C-c C-s= / =org-schedule= |
+| Deadline | =C-c C-d= / =org-deadline= |
+| Priority | =C-c ,= / =org-priority= |
+| Note on heading | =C-c C-z= / =org-add-note= |
+| ID | =org-id-get-create= |
+| Store / insert link | =C-c C-l= / =org-store-link=, =org-insert-link= |
+| Archive subtree | =C-c C-x C-a= / =org-archive-subtree= |
+| Agenda | =C-c a= / =org-agenda= |
+| Column view | =C-c C-x C-c= / =org-columns= |
+| Export | =C-c C-e= / =org-export-dispatch= |
+| Attach | =C-c C-a= / =org-attach= |
+| Clock in / out | =C-c C-x C-i= / =C-c C-x C-o= |
+| Lint | =M-x org-lint= |
+
+* Create
+
+Interactive: =org-capture= if the working tree configured it,
+ or open a file and write a heading.
+With [[file:extras.org::*File per item][file-per-item]],
+ create a new file whose first heading is the item,
+ then =org-id-get-create=.
+
+Batch sketch (new file, one heading, ID):
+
+#+BEGIN_SRC shell
+emacs --batch --eval '(progn
+  (require (quote org))
+  (require (quote org-id))
+  (find-file "items/fix-login.org")
+  (insert "* TODO Fix login flake :bug:\n")
+  (org-mode)
+  (goto-char (point-min))
+  (org-id-get-create)
+  (org-set-property "CREATED"
+                    (format-time-string "[%Y-%m-%d %a %H:%M]"))
+  (save-buffer))'
+#+END_SRC
+
+* Query
+
+=org-map-entries= walks headings matching an agenda match string.
+=org-batch-agenda= prints an agenda view.
+
+The match language is Org's
+ (see “Matching tags and properties” in the manual).
+Examples below assume =org-agenda-files= is already set.
+
+** Print matching headings
+
+#+BEGIN_SRC emacs-lisp
+(defun print-matching-headings (match)
+  "Print headings matching MATCH across `org-agenda-files'."
+  (dolist (f org-agenda-files)
+    (with-current-buffer (find-file-noselect f)
+      (org-map-entries
+       (lambda ()
+         (princ
+          (format "- %s [%s] %s | tags:%s\n"
+                  (org-get-heading t t t t)
+                  (or (org-get-todo-state) "-")
+                  (or (org-entry-get nil "PRIORITY") "-")
+                  (or (org-get-tags) "-"))))
+       match 'file))))
+#+END_SRC
+
+That helper is an example for a working tree's own elisp.
+The demo repository has a similar =demo/org-map-print=.
+
+** Query cookbook
+
+| Want | Match string |
+|------+--------------|
+| Tag =work= | =+work= |
+| Tags =work= and =urgent= | =+work+urgent= |
+| TODO keyword =TODO= | =TODO="TODO"= |
+| Keyword =IN_PROGRESS= | =TODO="IN_PROGRESS"= |
+| Priority A | =PRIORITY="A"= |
+| Property | =Assignee="alice"= |
+| ID | =ID="a1b2c3"= |
+| Tag plus property | =+bug+Assignee="bob"= |
+| Deadline-ish views | =org-batch-agenda= (below) |
+
+Batch:
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(print-matching-headings "+work+urgent")'
+#+END_SRC
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(print-matching-headings "TODO=\"TODO\"")'
+#+END_SRC
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(print-matching-headings "Assignee=\"alice\"")'
+#+END_SRC
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(print-matching-headings "PRIORITY=\"A\"")'
+#+END_SRC
+
+Omit archived directories from =org-agenda-files=
+ so cold storage stays off these queries.
+See [[file:extras.org::*Archive][archive]].
+
+** Agenda views
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(org-batch-agenda "a")'
+#+END_SRC
+
+Custom views live in =org-agenda-custom-commands= in the working tree's elisp
+ (the demo defines a composite “dashboard”).
+Column format: =org-columns-default-format= / agenda column view.
+
+* Mutate
+
+Find the heading, call the Org command, save.
+By ID:
+
+#+BEGIN_SRC emacs-lisp
+(defun with-heading-id (id fn)
+  "Call FN at the heading whose :ID: is ID."
+  (let ((m (org-id-find id 'marker)))
+    (unless m
+      (error "No heading with ID %s" id))
+    (with-current-buffer (marker-buffer m)
+      (goto-char m)
+      (funcall fn)
+      (save-buffer))))
+#+END_SRC
+
+=org-id-find= needs =org-id-locations= to know the files.
+After =org-id-get-create=, =org-id-update-id-locations=
+ (or open the files as agenda files first) keeps that table current.
+Matching with =org-map-entries= and =ID="…"= over =org-agenda-files=
+ avoids the locations file:
+
+#+BEGIN_SRC emacs-lisp
+(defun with-heading-id-in-agenda (id fn)
+  (let (found)
+    (dolist (f org-agenda-files)
+      (with-current-buffer (find-file-noselect f)
+        (org-map-entries
+         (lambda ()
+           (setq found t)
+           (funcall fn)
+           (save-buffer))
+         (format "ID=\"%s\"" id)
+         'file)))
+    (unless found
+      (error "No heading with ID %s" id))))
+#+END_SRC
+
+** TODO state
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(with-heading-id-in-agenda "a1b2c3" (lambda () (org-todo "DONE")))'
+#+END_SRC
+
+Interactive: =C-c C-t=.
+With =org-log-done= set to =time=, Org writes a =CLOSED= stamp.
+
+** Property, tags, priority, schedule, deadline
+
+#+BEGIN_SRC emacs-lisp
+(org-set-property "Assignee" "carol")
+(org-set-tags-to '("bug" "urgent"))
+(org-priority ?A)
+(org-schedule nil "<2026-09-12 Fri>")
+(org-deadline  nil "<2026-09-15 Mon>")
+#+END_SRC
+
+** Note on the heading
+
+Interactive: =C-c C-z=.
+In batch, append to a =:NOTES:= drawer,
+ or rely on =org-add-note= only in interactive sessions (it prompts).
+A small write to =:NOTES:=:
+
+#+BEGIN_SRC emacs-lisp
+(save-excursion
+  (org-end-of-meta-data t)
+  (unless (re-search-forward "^[ \t]*:NOTES:"
+                             (save-excursion (org-end-of-subtree t t) (point))
+                             t)
+    (insert ":NOTES:\n:END:\n")
+    (forward-line -1))
+  (end-of-line)
+  (insert (format-time-string "\n- [%Y-%m-%d %a] Safari retry still 404s.")))
+#+END_SRC
+
+A working tree may prefer =LOGBOOK= via =org-log-into-drawer= and
+ done-state logging,
+ and keep =:NOTES:= for comments that are independent of state changes.
+
+** Checkbox
+
+#+BEGIN_SRC emacs-lisp
+(when (re-search-forward "\\[ \\] Update CHANGELOG" nil t)
+  (beginning-of-line)
+  (org-toggle-checkbox))
+#+END_SRC
+
+* Archive
+
+With a subtree in a multi-heading file: =org-archive-subtree=.
+
+With [[file:extras.org::*File per item][file-per-item]]:
+ =git mv items/foo.org archive/foo.org=,
+ and keep =archive/= out of =org-agenda-files=.
+
+* Export
+
+#+BEGIN_SRC shell
+emacs --batch --load working-tree.el \
+  --eval '(org-batch-agenda "a")' > agenda.txt
+#+END_SRC
+
+HTML for a file: open it and =org-html-export-to-html=,
+ or =org-export-dispatch=.
+
+* Search in the body
+
+Agenda match is tags / properties / TODO / priority.
+For prose, =org-search-view=, or =rg= over the directory.
+Combining both is ordinary:
+ =rg= to find the file, Org to change the heading.

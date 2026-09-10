@@ -1,0 +1,183 @@
+#+TITLE: Use Org
+#+OPTIONS: toc:2 num:nil
+
+Todo management in this reference means using stock Org.
+The manual is authoritative: [[https://orgmode.org/manual/][orgmode.org/manual]].
+This page lists the parts a working tree actually leans on.
+
+Interactive Emacs and =emacs --batch= share the files.
+Column view, agenda, cycling TODO, and export are part of the same store.
+
+* Headings
+
+A heading is an item.
+
+- With a TODO keyword, it is a task.
+  Agenda todo views pick it up.
+- Without a TODO keyword, it is still an item:
+   context, a decision write-up, rationale sitting beside work.
+
+Both may have tags, properties, drawers, timestamps, and an ID.
+
+* Where information goes
+
+| Place | Role |
+|-------+------|
+| Title | What the item is |
+| TODO keyword | Workflow state (tasks) |
+| Tags | Facets for agenda match (=+bug+urgent=) |
+| Properties | Key-value (=:Assignee:=, =:TYPE:=, =:Effort:=) |
+| Body | Prose |
+| =:NOTES:= (or another drawer) | Comment stream on the item |
+| =LOGBOOK= | State changes, clock, notes Org has logged |
+
+Tags answer “which set?”
+Properties answer “what is the value?”
+The body is the write-up.
+Drawers are the running commentary.
+
+* IDs
+
+Org already has IDs.
+=org-id-get-create= puts an =:ID:= property on the heading.
+=id:= links point at it.
+=org-id-goto= and agenda match =ID="…"= find it.
+
+Use those IDs.
+A filename may repeat the ID;
+ see [[file:extras.org::*File per item][file-per-item]].
+
+* TODO keywords
+
+Default sequence: =TODO | DONE=.
+
+A file or a session may define more keywords:
+
+#+BEGIN_SRC org
+,#+TODO: TODO IN_PROGRESS BLOCKED REVIEW | DONE CANCELLED
+#+END_SRC
+
+That is a [[file:layouts.org::*TODO keyword sequences][layout knob]].
+This reference has no required vocabulary beyond what Org already allows.
+
+* Tags, properties, priorities, effort
+
+- Tags on the heading: =* TODO Title :bug:urgent:=
+- =org-set-tags=, =C-c C-q=
+- Properties: =C-c C-x p= / =org-set-property=
+- Priority cookies: =[#A]= =[#B]= =[#C]=, =org-priority=
+- Effort: =:Effort:= (hours or =HH:MM=),
+   column view and effort estimates in the manual
+
+Heading tags and properties survive a =git mv= between directories.
+=#+FILETAGS:= and =#+CATEGORY:= still work;
+ they describe the file.
+
+* Timestamps
+
+- Active =<2026-09-10 Thu>= — agenda
+- Inactive =[2026-09-10 Thu]= — a stamp that stays off the agenda
+- =SCHEDULED= — when to start / show (=C-c C-s=, =org-schedule=)
+- =DEADLINE= — when it is due (=C-c C-d=, =org-deadline=)
+- Repeaters (=+1w=, =.+1d=) — recurring tasks;
+   see the manual
+
+* Clocking
+
+=org-clock-in= / =org-clock-out= (=C-c C-x C-i= / =C-c C-x C-o=).
+Clock lines land in =LOGBOOK= when =org-clock-into-drawer= is set.
+Optional; the store works without it.
+
+* Logging and notes on the heading
+
+- =org-add-note= (=C-c C-z=) — a note on the current heading
+- =org-log-done= — =CLOSED= timestamp when moving to a done keyword
+- =org-log-into-drawer= — those notes go in =LOGBOOK=
+
+A short note on the heading is the comment on the item.
+Keep it short enough that the next reader of the heading can use it.
+
+* Checkboxes
+
+Lists under a heading: =- [ ]= / =- [X]=.
+Local to the item.
+Good for a handful of steps that stay on this item.
+See [[file:extras.org::*File per item][subtasks vs files]] under file-per-item.
+
+* Links
+
+=org-store-link= / =org-insert-link= (=C-c C-l=).
+=id:= links are stable across file moves when each heading has an ID.
+That is how a plan points at an issue, or a task at a plan,
+ without a separate graph store.
+Org's =ORDERED= property on a parent heading asks that children
+ be completed in order.
+
+* Attachments
+
+=org-attach= hangs files (screenshots, logs, patches) off the heading.
+Optional.
+
+* Archive
+
+Org can archive a subtree (=C-c C-x C-a=, =org-archive-subtree=)
+ into a sibling =.org_archive= file.
+With file-per-item, moving the file into an =archive/= directory
+ is the same job.
+See [[file:extras.org::*Archive][archive]].
+
+* Export
+
+=org-export-dispatch= (=C-c C-e=): HTML, text, iCalendar,
+ and the other backends.
+Agenda views export to text via =org-batch-agenda=.
+The same files are the interactive view and the published view.
+
+* Lint
+
+=M-x org-lint= on a buffer.
+See [[file:extras.org::*Lint][lint]] for schema checks a working tree may add.
+
+* In-buffer settings
+
+Vanilla Emacs (=emacs -Q=) reads these from the file:
+
+#+BEGIN_SRC org
+,#+TODO: TODO IN_PROGRESS BLOCKED REVIEW | DONE CANCELLED
+,#+TAGS: bug urgent review
+,#+CATEGORY: backlog
+,#+FILETAGS: :work:
+#+END_SRC
+
+A working tree that cares about a custom TODO sequence should put
+ =#+TODO:= on the item files (or on a setup file they include),
+ so batch and interactive sessions see the same keywords
+ without a shared elisp package.
+
+* Inheritance
+
+Child headings inherit tags, and some properties, from parents.
+Useful for a small tree inside one item file.
+Surprising if a query for =+bug= matches a child
+ that never wrote the tag itself.
+See the manual on tag and property inheritance.
+
+* Three ways to slice
+
+Directories, tags, and properties all classify items.
+
+- Directories help =ls=, git, and “this folder is off the agenda”
+   (inbox, archive).
+- Tags and properties work across directories;
+   agenda match strings already query them.
+
+A single directory with =:TYPE:= and tags can answer the same questions
+ as =issues/= and =plans/=.
+Layouts in [[file:layouts.org][layouts.org]] are directory (and keyword) recipes.
+They sit on top of this.
+
+* Column view
+
+=org-columns= / agenda column view.
+A way to *look* at properties and TODO state together.
+The demo repository shows a composite agenda with columns.
