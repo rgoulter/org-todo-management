@@ -1,20 +1,19 @@
 #+TITLE: Layouts
 #+OPTIONS: toc:2 num:nil
 
-Example recipes for a working tree.
-Mix with [[file:extras.org][extras]].
-A layout is a directory shape and/or a TODO sequence.
+Example directory shapes and TODO sequences for a working tree,
+ combined with [[file:extras.org][extras]] as needed.
 Tags and properties still classify across directories;
  see [[file:use-org.org::*Three ways to slice][three ways to slice]].
 
-Each recipe states when it pays and what it costs.
-Overmodelling is a reasonable choice when the trail is the point.
+Each recipe notes when it is useful and what it costs.
+A typed layout is reasonable if issue → plan → task should be directories.
 
 * Single directory
 
 Everything in one folder.
-Tasks have a TODO keyword.
-Non-actionable headings omit it.
+Tasks have a TODO keyword;
+ non-actionable headings omit it.
 
 #+BEGIN_SRC text
 working-tree/
@@ -39,12 +38,12 @@ working-tree/
 Safari 404s on retry. Logged here as context.
 #+END_SRC
 
-=org-agenda-files= = the =items/= directory.
+Set =org-agenda-files= to the =items/= directory.
 
-Pays when the tree is small and the rules should stay few.
-Cost: =ls= gets less informative as the tree grows;
- “show only tasks” is an agenda match
- (=TODO="TODO"|TODO="IN_PROGRESS"|…=) rather than a directory.
+Useful when the tree is small and few rules are wanted.
+As the directory grows, =ls= is less informative,
+ and restricting the agenda to tasks is a match string
+ (=TODO="TODO"|TODO="IN_PROGRESS"|…=) rather than a folder.
 
 * Tasks and non-actionable headings
 
@@ -65,25 +64,24 @@ working-tree/
 =notes/*.org= start without one.
 Same properties, tags, drawers, IDs.
 
-=org-agenda-files= = =tasks/=.
+Set =org-agenda-files= to =tasks/=.
 Query notes with a second file list, or with =rg=, when needed.
 
 A single-directory tree already allows non-actionable headings;
  this layout only splits them for browsing and for agenda-files.
 
-Pays when most queries are “what is open”
- and the non-actionable files would clutter that list.
-Cost: one classification step per new file (task vs non-actionable).
-Ambiguous items want a decision or the [[file:extras.org::*Inbox][inbox]] extra.
+Useful when most queries are for open tasks
+ and non-actionable files would clutter that list.
+Each new file has to be classified as a task or not.
+If the type is unclear, classify it later via the [[file:extras.org::*Inbox][inbox]] extra.
 
-Schema check a working tree may add:
- every file in =tasks/= has a TODO keyword;
- every file in =notes/= has none.
+A schema check can require a TODO keyword in every =tasks/= file
+ and none in =notes/=.
 See [[file:extras.org::*Lint][lint]].
 
 * Living items, inbox, and archive
 
-Split by *mutability* and liveness.
+Split by whether the file is still being edited, and whether it is live.
 
 #+BEGIN_SRC text
 working-tree/
@@ -92,25 +90,26 @@ working-tree/
   archive/                     ;; cold storage
 #+END_SRC
 
-Living items update in place (TODO state, properties, notes).
+Update living items in place (TODO state, properties, notes).
 Inbox is the [[file:extras.org::*Inbox][inbox]] extra.
 Archive is the [[file:extras.org::*Archive][archive]] extra.
 
-=org-agenda-files= = =items/=
- (and =tasks/= if combined with the previous layout).
+Set =org-agenda-files= to =items/=
+ (and =tasks/= if this is combined with the previous layout).
 
-Pays when untyped intake is steady and the live agenda should stay small.
-Cost: three places to look.
-Skip inbox if new items are classified as they arrive.
+Useful when unclassified input arrives steadily
+ and the live agenda should stay small.
+There are three directories to look in.
+Skip inbox if new items are classified when they are created.
 
-Combination: =inbox/= + =tasks/= + =notes/= + =archive/= is valid.
-Four buckets.
-Take all four only when each job is real.
+=inbox/= + =tasks/= + =notes/= + =archive/= is valid
+ if each directory has a distinct use;
+ otherwise drop the ones that duplicate another.
 
 * Typed directories
 
-Directories carry a type.
-Properties link the trail.
+Put a type in the directory name,
+ and link related files with properties.
 
 #+BEGIN_SRC text
 working-tree/
@@ -144,43 +143,41 @@ Example properties:
 Use =id:= links in the body as well as =:ISSUE_ID:=,
  so =org-store-link= navigation works.
 
-Pays when you want a queryable trail from problem → plan → work
+Useful for a queryable trail from problem → plan → work
  (and maybe mitigation as another heading or directory).
-Cost: most to keep consistent; every new file needs a type.
-Schema checks earn their keep here
- (required properties per directory).
-Tags or a =:TYPE:= property in a single directory can express the
- same trail with less =ls= structure —
- take typed directories when the folders themselves are the working interface.
+Every new file needs a type, so the layout is more work to keep consistent;
+ schema checks (required properties per directory) help.
+Tags or a =:TYPE:= property in a single directory can record the same trail
+ with fewer folders.
+Use typed directories when browsing by folder is the usual interface.
 
 * TODO keyword sequences
 
 Org default: =TODO | DONE=.
 
-A working tree may define more keywords, in-buffer:
+More keywords can be defined in-buffer:
 
 #+BEGIN_SRC org
 ,#+TODO: TODO IN_PROGRESS BLOCKED REVIEW | DONE CANCELLED
 #+END_SRC
 
-or in its elisp via =org-todo-keywords=.
+or in elisp via =org-todo-keywords=.
 Put =#+TODO:= on the item files so =emacs -Q= and batch see the same sequence;
  see [[file:use-org.org::*In-buffer settings][in-buffer settings]].
 
-| Sequence | Pays when |
-|----------+-----------|
+| Sequence | Useful when |
+|----------+-------------|
 | =TODO \| DONE= | Two states are enough |
 | =TODO IN_PROGRESS \| DONE CANCELLED= | Start vs still-open matters |
-| =TODO IN_PROGRESS BLOCKED REVIEW \| DONE CANCELLED= | Blocked and review are first-class (as in the demo) |
+| =TODO IN_PROGRESS BLOCKED REVIEW \| DONE CANCELLED= | Blocked and review as keywords (as in the demo) |
 | =INBOX TODO \| DONE= | Inbox as a keyword, zero-directory [[file:extras.org::*Inbox][inbox]] |
 | =PROPOSED ACCEPTED TODO \| DONE REJECTED= | An approval gate before work |
 
-Queries must spell the words (=TODO="BLOCKED"=).
-Each extra keyword is a word every batch snippet
- and every interactive session on the tree has to know.
+Queries have to spell the words (=TODO="BLOCKED"=).
+Each extra keyword has to appear correctly in batch snippets
+ and in interactive sessions.
 
-This is a layout knob.
-Combine it with any directory recipe.
+This combines with any directory recipe.
 
 * A working tree's own README
 
@@ -194,4 +191,4 @@ A short list is enough:
 - Agenda files: tasks/
 #+END_SRC
 
-That is the contract for the next Emacs session on the tree.
+Use that list when opening the working tree in Emacs.

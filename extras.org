@@ -1,23 +1,19 @@
 #+TITLE: Extras
 #+OPTIONS: toc:2 num:nil
 
-Optional conventions on top of Org.
-A working tree takes what it needs.
-Each extra has one job.
-If two extras share a job, pick one.
+Optional conventions on top of Org; use whichever apply.
+If two of them cover the same situation, use one.
 
-[[file:README.org][README]] has the menu.
-This page is the detail.
+The menu is in [[file:README.org][README]].
+Details are below.
 
 * File per item
 :PROPERTIES:
 :ID: extra-file-per-item
 :END:
 
-*Recommended.*
-One =.org= file per item.
-The file is the git merge unit:
- two edits to different items no longer collide in one backlog file.
+Recommended: one =.org= file per item, so that file is the git merge unit
+ and two edits to different items no longer collide in one backlog file.
 
 ** Encoding
 
@@ -30,39 +26,38 @@ items/a1b2c3--login-flake.org
 items/20260910T140000-a1b2c3--login-flake.org
 #+END_SRC
 
-The date-id-slug shape is what [[https://protesilaos.com/emacs/denote][Denote]] uses for notes.
-Here it is only a filename recipe.
+The date-id-slug shape is what [[https://protesilaos.com/emacs/denote][Denote]] uses for notes;
+ here it is only a filename recipe.
 
 Keep the =:ID:= inside the file as the identifier.
-If the filename and the property drift,
- trust the property and rename the file.
+If the filename and the property disagree,
+ treat the property as canonical and rename the file.
 
 ** Subtasks inside the file
 
-File-per-item says the *item* is the merge unit.
+The merge unit is the item file.
 A small tree inside that file is still Org:
 
 - Checkboxes for a handful of steps
 - Child headings (including child TODOs) for slightly more
    structure
 
-Across files: more items, plus =id:= links.
-Inheritance of tags and properties from a parent heading
+Across files, add more items and =id:= links.
+Tag and property inheritance from a parent heading
  applies inside one file;
  see [[file:use-org.org::*Inheritance][use-org]].
 
 ** Many headings in one file
 
-Still valid Org, and nicer as an outline.
-Use it where items always edit together,
+Many headings in one file remain valid Org, and are nicer as an outline.
+Use that where items always edit together,
  or for a short-lived scratch file.
-The recommendation is for items that change independently
+The recommendation applies to items that change independently
  in a shared tree.
 
 ** Pairing
 
-An [[*Overview file][overview file]] restores a browsable outline
- that /links/ to item files.
+An [[*Overview file][overview file]] is an outline that /links/ to item files.
 
 * Overview file
 :PROPERTIES:
@@ -80,20 +75,20 @@ One =index.org= (or a few outlines) whose headings link to
 
 Agenda still comes from the item files.
 The overview is for interactive browsing when =ls items/= is a long list.
-Keep the overview thin: links, maybe a sentence.
-The item file holds state, properties, and notes.
-Concurrent edits to different items still avoid a merge on the item files;
- two additions to =index.org= in parallel may still collide —
- a small file, a small conflict.
+Keep it to links, maybe a sentence;
+ leave state, properties, and notes in the item file.
+Concurrent edits to different items still merge on the item files.
+Two additions to =index.org= in parallel can still conflict,
+ but the file is small.
 
 * Inbox
 :PROPERTIES:
 :ID: extra-inbox
 :END:
 
-Untyped landing.
-A request, a paste, a vague report sits here
- until it becomes a task or a non-actionable heading (or is dropped).
+A place for unclassified input
+ (a request, a paste, a vague report)
+ until it is turned into a task or a non-actionable heading, or dropped.
 
 ** Directory variant
 
@@ -105,69 +100,66 @@ working-tree/
   archive/
 #+END_SRC
 
-Leave =inbox/= out of =org-agenda-files= until promotion,
- or include it in a dedicated agenda command.
+Omit =inbox/= from =org-agenda-files= until promotion,
+ or include it only in a dedicated agenda command.
 
-Promotion: write the living item (often a new file under =items/=),
- then =git mv= the inbox file to [[*Archive][archive]]
+To promote: write the living item (often a new file under =items/=),
+ then =git mv= the inbox file to [[*Archive][archive]],
  or delete it if the living item replaced the text.
 
 ** Zero-directory variant
 
 Keep untyped items in the main pool with a tag =:inbox:=
  (or a TODO keyword =INBOX= if the layout uses custom keywords).
-Query: =+inbox=.
-Same job, no extra folder.
+Query with =+inbox=.
+Same purpose, without an extra folder.
 
 ** Overlap
 
 A non-actionable heading in the main pool is already filed, as context.
 Inbox is still unclassified.
-A [[*Log][log]] extra is as-received, body left alone.
-A working tree that files in one step can skip inbox.
-A working tree that likes a landing zone keeps it.
+A [[*Log][log]] extra keeps the body as received.
+Skip inbox if items are classified when they are created;
+ keep it if a landing zone is useful.
 
 * Archive
 :PROPERTIES:
 :ID: extra-archive
 :END:
 
-Cold storage.
-Done, dropped, or otherwise off the live agenda.
-The bytes stay; queries of the working set ignore them.
+Files (or subtrees) that are done, dropped, or otherwise off the live agenda.
+They remain on disk; omit them from queries of the working set.
 
 ** Directory variant (file-per-item)
 
 =git mv items/a1b2c3--login-flake.org archive/a1b2c3--login-flake.org=
 
-Keep =archive/= out of =org-agenda-files=.
+Omit =archive/= from =org-agenda-files=.
 
 ** Subtree variant
 
 =org-archive-subtree= (=C-c C-x C-a=) writes to a sibling
  =.org_archive= file (or =org-archive-location=).
-Same job for multi-heading files.
+Same purpose for multi-heading files.
 
-History of *state* on a living item belongs in =LOGBOOK= and notes
- on the heading until the item itself is archived.
-After the move, looking it up is archaeology.
+Until the item is archived, record state history in =LOGBOOK=
+ and notes on the heading.
+After the move, open the archive directory (or =.org_archive=) to read it.
 
-Citable observations that should remain in the live link graph
- belong under [[*Frozen evidence][frozen evidence]]
- if the working tree wants that extra.
+If later tasks should link to an unmodified snapshot,
+ that is [[*Frozen evidence][frozen evidence]], not archive.
 
 * Log
 :PROPERTIES:
 :ID: extra-log
 :END:
 
-Append-only record of something *as received*.
-The body stays put.
-New facts are new files (or new headings),
- not edits to the old body.
+An append-only record of something *as received*.
+Leave the body as it is;
+ add new facts as new files (or new headings).
 
-Use this for an incoming report you want to keep verbatim,
- or a snapshot of “this is what we saw.”
+Use this for an incoming report to keep verbatim,
+ or a snapshot of what was observed.
 Skip it if inbox plus notes on the living heading already cover intake.
 
 A directory =log/= of dated files is enough:
@@ -176,7 +168,7 @@ A directory =log/= of dated files is enough:
 log/20260910T140000--safari-retry-paste.org
 #+END_SRC
 
-Size: a log of full session transcripts drowns the next reader of the tree.
+A log of full session transcripts is hard to read later.
 Prefer a short received record, then comments on the living item.
 
 * Frozen evidence
@@ -184,23 +176,23 @@ Prefer a short received record, then comments on the living item.
 :ID: extra-frozen-evidence
 :END:
 
-An item whose body is left alone,
- *and* that living tasks still =id:=-link to.
-“This is what the code looked like on Tuesday.”
-Even if later found incomplete, write a new item
+An item whose body is left unchanged,
+ and that living tasks still refer to with =id:= links,
+ for example a snapshot of the code on a given day.
+If it later turns out incomplete, write a new item
  rather than editing the old one.
 
-Archive is cold storage (off the agenda, little reason to link).
-Frozen evidence stays findable.
-Easy to overgrow.
-Take this extra when citability of a raw record is itself the point.
+Archive is off the agenda and rarely linked.
+Frozen evidence stays in the live link graph.
+The directory tends to accumulate files.
+Use this when later tasks should link to an unmodified snapshot.
 
 * CREATED
 :PROPERTIES:
 :ID: extra-created
 :END:
 
-Org will stamp =CLOSED= when logging done-states.
+Org stamps =CLOSED= when logging done-states.
 A creation stamp is a convention:
 
 #+BEGIN_SRC org
@@ -211,7 +203,7 @@ A creation stamp is a convention:
 #+END_SRC
 
 =org-id-get-create= plus git history also dates the file.
-Use =:CREATED:= when queries want “items opened this week”
+Use =:CREATED:= when a query should find items opened in a date range
  without asking git.
 
 * Lint
@@ -221,19 +213,19 @@ Use =:CREATED:= when queries want “items opened this week”
 
 ** Stock
 
-=M-x org-lint= on a buffer.
-Catch broken links, dubious properties, and other Org-level issues.
+=M-x org-lint= on a buffer,
+ for broken links, dubious properties, and other Org-level issues.
 
 ** Schema (working tree)
 
-A typed layout may want extra checks:
+A typed layout may add checks:
  unique =:ID:= values,
- “every file under =tasks/= has a TODO keyword,”
- “=plans/= headings have =:ISSUE_ID:=.”
-Those rules belong to that working tree
+ every file under =tasks/= has a TODO keyword,
+ =plans/= headings have =:ISSUE_ID:=.
+Put those in the working tree
  (a small elisp function, a shell loop over files, a pre-commit hook).
 
-Example of a unique-ID walk, for a working tree to adapt:
+Example of a unique-ID walk:
 
 #+BEGIN_SRC emacs-lisp
 (let ((seen (make-hash-table :test 'equal)))

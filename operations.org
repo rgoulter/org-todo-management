@@ -1,17 +1,16 @@
 #+TITLE: Operations
 #+OPTIONS: toc:2 num:nil
 
-Emacs is the CLI.
 Interactive keys and =emacs --batch= call the same Org functions
  on the same files.
 
-Drive query and mutate through Emacs.
-Regex over =.org= files is fine for a quick look (=rg=);
- writes go through Org so drawers, logging, and IDs stay well-formed.
+Query and edit through Emacs.
+=rg= over =.org= files is fine for a quick look;
+ write through Org so drawers, logging, and IDs stay well-formed.
 
-A runnable session of the same verbs lives in
- [[https://github.com/rgoulter/emacs-org-task-management-demo][emacs-org-task-management-demo]].
-This page is the reminder.
+[[https://github.com/rgoulter/emacs-org-task-management-demo][emacs-org-task-management-demo]]
+ is a runnable session of these commands.
+This page is the cheat sheet.
 
 * Setup for batch
 
@@ -31,8 +30,7 @@ In-buffer =#+TODO:= on those files still applies.
 For a custom sequence in a =emacs -Q= batch run,
  set =org-todo-keywords= as well, or rely on the file-local line.
 
-A working tree typically keeps this in a few lines of elisp
- loaded with =--load=.
+Put this in a few lines of elisp and load it with =--load=.
 
 * Interactive keys
 
@@ -57,11 +55,11 @@ A working tree typically keeps this in a few lines of elisp
 
 * Create
 
-Interactive: =org-capture= if the working tree configured it,
+Interactively, use =org-capture= if it is configured,
  or open a file and write a heading.
 With [[file:extras.org::*File per item][file-per-item]],
  create a new file whose first heading is the item,
- then =org-id-get-create=.
+ then run =org-id-get-create=.
 
 Batch sketch (new file, one heading, ID):
 
@@ -106,7 +104,7 @@ Examples below assume =org-agenda-files= is already set.
        match 'file))))
 #+END_SRC
 
-That helper is an example for a working tree's own elisp.
+Copy that helper into the working tree's elisp if useful.
 The demo repository has a similar =demo/org-map-print=.
 
 ** Query cookbook
@@ -146,7 +144,7 @@ emacs --batch --load working-tree.el \
 #+END_SRC
 
 Omit archived directories from =org-agenda-files=
- so cold storage stays off these queries.
+ so those files stay off these queries.
 See [[file:extras.org::*Archive][archive]].
 
 ** Agenda views
@@ -156,7 +154,7 @@ emacs --batch --load working-tree.el \
   --eval '(org-batch-agenda "a")'
 #+END_SRC
 
-Custom views live in =org-agenda-custom-commands= in the working tree's elisp
+Define custom views in =org-agenda-custom-commands= in the working tree's elisp
  (the demo defines a composite “dashboard”).
 Column format: =org-columns-default-format= / agenda column view.
 
@@ -178,10 +176,10 @@ By ID:
 #+END_SRC
 
 =org-id-find= needs =org-id-locations= to know the files.
-After =org-id-get-create=, =org-id-update-id-locations=
- (or open the files as agenda files first) keeps that table current.
+After =org-id-get-create=, run =org-id-update-id-locations=
+ (or open the files as agenda files first) so that table is current.
 Matching with =org-map-entries= and =ID="…"= over =org-agenda-files=
- avoids the locations file:
+ skips the locations file:
 
 #+BEGIN_SRC emacs-lisp
 (defun with-heading-id-in-agenda (id fn)
@@ -222,8 +220,8 @@ With =org-log-done= set to =time=, Org writes a =CLOSED= stamp.
 ** Note on the heading
 
 Interactive: =C-c C-z=.
-In batch, append to a =:NOTES:= drawer,
- or rely on =org-add-note= only in interactive sessions (it prompts).
+In batch, append to a =:NOTES:= drawer;
+ =org-add-note= prompts, so it is awkward without a tty.
 A small write to =:NOTES:=:
 
 #+BEGIN_SRC emacs-lisp
@@ -238,9 +236,9 @@ A small write to =:NOTES:=:
   (insert (format-time-string "\n- [%Y-%m-%d %a] Safari retry still 404s.")))
 #+END_SRC
 
-A working tree may prefer =LOGBOOK= via =org-log-into-drawer= and
- done-state logging,
- and keep =:NOTES:= for comments that are independent of state changes.
+=LOGBOOK= via =org-log-into-drawer= and done-state logging
+ is another place for state-change notes;
+ keep =:NOTES:= for comments independent of state changes.
 
 ** Checkbox
 
@@ -256,7 +254,7 @@ With a subtree in a multi-heading file: =org-archive-subtree=.
 
 With [[file:extras.org::*File per item][file-per-item]]:
  =git mv items/foo.org archive/foo.org=,
- and keep =archive/= out of =org-agenda-files=.
+ and omit =archive/= from =org-agenda-files=.
 
 * Export
 
@@ -265,12 +263,11 @@ emacs --batch --load working-tree.el \
   --eval '(org-batch-agenda "a")' > agenda.txt
 #+END_SRC
 
-HTML for a file: open it and =org-html-export-to-html=,
+For HTML, open the file and run =org-html-export-to-html=,
  or =org-export-dispatch=.
 
 * Search in the body
 
-Agenda match is tags / properties / TODO / priority.
-For prose, =org-search-view=, or =rg= over the directory.
-Combining both is ordinary:
- =rg= to find the file, Org to change the heading.
+Agenda match covers tags, properties, TODO, and priority.
+For prose, use =org-search-view= or =rg= over the directory.
+A typical sequence is =rg= to find the file, then Org to edit the heading.

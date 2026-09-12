@@ -1,29 +1,25 @@
 #+TITLE: org-todo-management
 #+OPTIONS: toc:3 num:nil
 
-A reference for using Org as a todo store.
+Documentation for using Org as a todo store.
 
 > Disclaimer: this repo was authored with the assistance of LLM coding agents.
 
-Org already has TODO keywords, tags, properties, drawers, IDs, agenda
- queries, timestamps, archive, and export.
-Interactive Emacs and =emacs --batch= operate on the same files.
-This repository records how to use that,
- plus a menu of optional conventions that help when the files live in git.
+Org already provides TODO keywords, tags, properties, drawers, IDs,
+ agenda queries, timestamps, archive, and export.
+Interactive Emacs and =emacs --batch= edit the same files.
+These pages describe that,
+ and some optional conventions that help when the files are in git.
 
-These pages are the product.
-There is no package to install.
-Emacs is the extension point;
- a working tree writes the elisp it wants.
-
-Pin a revision of this repository (copy, subtree, or submodule)
- next to a *working tree* of live =.org= items.
-This repository stays documentation.
-The working tree is where items are created, updated, and archived.
+The only required program is Emacs (with Org, which ships with it).
+This repository is documentation: copy, subtree, or submodule a revision
+ next to a *working tree* of live =.org= items,
+ and put any extra elisp in that tree.
+Create, update, and archive items in the working tree.
 
 * Contents
 
-- [[file:use-org.org][use-org.org]] — Org features a todo store actually uses
+- [[file:use-org.org][use-org.org]] — Org features used for todos
 - [[file:operations.org][operations.org]] — query and mutate via Emacs, including a query cookbook
 - [[file:extras.org][extras.org]] — optional conventions (file-per-item, inbox, archive, …)
 - [[file:layouts.org][layouts.org]] — example directory and keyword recipes
@@ -32,25 +28,24 @@ The working tree is where items are created, updated, and archived.
 
 ** Core
 
-Use Org.
 A heading with a TODO keyword is a task.
-A heading without one is still an item —
- context, rationale, a write-up sitting next to the work.
-Agenda match strings already distinguish the two.
+A heading without one can still sit in the same files
+ (context, rationale, a write-up next to the work).
+Agenda match strings distinguish the two.
 
 See [[file:use-org.org][use-org.org]] and [[file:operations.org][operations.org]].
 
 ** Recommended extra
 
 [[file:extras.org::*File per item][One =.org= file per item]],
- so concurrent edits merge cleanly.
+ so concurrent edits to different items merge cleanly.
 The filename may include the Org ID.
 
 ** Other extras
 
-Each extra has a job.
-A working tree takes what it needs.
-If two extras share a job, pick one.
+The conventions below are optional; use whichever apply.
+If two of them cover the same situation
+ (for example an =inbox/= directory and an =:inbox:= tag), use one.
 
 | Extra | Job |
 |-------+-----|
@@ -65,9 +60,8 @@ If two extras share a job, pick one.
 
 ** Example layouts
 
-Recipes.
-Mix with extras.
-Costs and when they pay are on each page.
+Directory shapes and TODO sequences, combined with extras as needed.
+Each layout page says when it is useful and what it costs.
 
 | Layout | Pays when |
 |--------+-----------|
@@ -77,18 +71,17 @@ Costs and when they pay are on each page.
 | [[file:layouts.org::*Typed directories][Typed directories]] | Trail from problem to plan to work |
 | [[file:layouts.org::*TODO keyword sequences][TODO keyword sequences]] | In-progress / blocked / review as keywords |
 
-A working tree can list, in its own README,
- which extras and which layout it took.
+Record the chosen extras and layout in the working tree's own README.
 
 * Out of scope
 
-Concerns that belong to other tools or to a working tree's own process:
+These belong to other tools, or to process documented in the working tree:
 
 | Concern | Where it lives |
 |---------+----------------|
 | Claim / lock / assignment protocol | Orchestrator, worktrees, assignment outside the file format |
 | Required dependency graph | Working-tree schema, or =id:= links without a graph store |
-| Identity of the editor | Orthogonal; =Assignee= is an Org property if you use it |
+| Identity of the editor | Leave unset, or use an Org property such as =Assignee= |
 | Second Org parser | [[https://github.com/DCPRevere/org-cli][org-cli]] and similar |
 | MCP or an Emacs daemon as the interface | [[https://github.com/P3rtang/org-mcp][org-mcp]], [[https://github.com/jamesdp3/spacecadet][spacecadet]] |
 | Session transcripts as the record | Working-tree policy |
@@ -104,38 +97,36 @@ Concerns that belong to other tools or to a working tree's own process:
 
 ** Org mode
 
-The store and the program.
+Org is both the file format and the program.
 Manual: [[https://orgmode.org/manual/][orgmode.org/manual]].
 TODO keywords, tags, properties, =LOGBOOK=, =org-id=, agenda, archive,
  export, clock, effort, attach, =org-lint=.
-This reference is a pointer into that, plus git-oriented extras.
+This reference points at that manual and adds git-oriented extras.
 
 ** emacs-org-task-management-demo
 
-[[https://github.com/rgoulter/emacs-org-task-management-demo][rgoulter/emacs-org-task-management-demo]] —
- vanilla Emacs, batch query by tag / property / TODO / priority,
- mutate TODO and properties, composite agenda.
-Proof that =emacs --batch= is enough.
-[[file:operations.org][operations.org]] reuses that shape
+[[https://github.com/rgoulter/emacs-org-task-management-demo][rgoulter/emacs-org-task-management-demo]]
+ runs vanilla Emacs to query by tag, property, TODO, and priority,
+ change TODO state and properties, and print a composite agenda.
+[[file:operations.org][operations.org]] uses the same commands
  without depending on that repository's helper elisp.
 
 ** org-cli
 
-[[https://github.com/DCPRevere/org-cli][DCPRevere/org-cli]] —
- a standalone Org parser and CLI
+[[https://github.com/DCPRevere/org-cli][DCPRevere/org-cli]] is a standalone Org parser and CLI
  (headlines, todos, agenda, add, todo, tags, properties,
  clock, refile, archive, batch, JSON).
-Same verbs as [[file:operations.org][operations.org]], implemented without Emacs,
- plus =CUSTOM_ID=, SQLite FTS, and an org-roam-compatible database.
-Use it when Emacs is unavailable.
-This reference keeps Emacs as the implementation.
+The verbs match [[file:operations.org][operations.org]], but the implementation does not use Emacs;
+ it also adds =CUSTOM_ID=, SQLite FTS, and an org-roam-compatible database.
+Useful if Emacs is unavailable.
+This reference uses Emacs.
 
 ** org-mcp, spacecadet
 
 [[https://github.com/P3rtang/org-mcp][org-mcp]] exposes existing Org files over MCP.
 [[https://github.com/jamesdp3/spacecadet][spacecadet]] stores tasks in Org
  and talks to an Emacs daemon via =emacsclient=.
-Extra process around files Emacs already reads and writes.
+Both add a process around files that Emacs already reads and writes.
 
 ** Beads, TICK.md, markdown TODO files
 
@@ -147,23 +138,21 @@ Tools such as [[https://github.com/fxstein/ai-todo][ai-todo]] keep a =TODO.md=.
 File-per-item is the Org analogue of one JSONL line per issue:
  a merge-friendly encoding.
 Unique IDs are =org-id=.
-Claiming and a required dep graph stay out of this reference.
+Claiming and a required dependency graph are out of scope here.
 
 ** dev-agent-backlog
 
-[[https://github.com/farra/dev-agent-backlog][farra/dev-agent-backlog]] —
- design docs as source of truth,
- tasks checked out to =backlog.org= and reconciled.
-A process on top of Org.
-=id:= links and a living heading cover a lighter form of the same trail.
+[[https://github.com/farra/dev-agent-backlog][farra/dev-agent-backlog]] treats design docs as the source of truth
+ and checks tasks out to =backlog.org= to reconcile later.
+=id:= links on a living heading cover a lighter form of the same trail.
 
 ** Agency
 
 A dashboard that writes observations, then proposals, then decisions,
- then implementation, as Markdown files with an approval gate.
-The same shape as inbox → task → DONE,
+ then implementation, as Markdown files, with an approval gate before code changes.
+That is the same sequence as inbox → task → DONE,
  with the stages kept as separate documents.
-A working-tree process if you want the gate.
+Document that process in the working tree if an approval gate is required.
 
 ** PARA, GTD, org-roam, Denote
 
@@ -171,7 +160,7 @@ A working-tree process if you want the gate.
  Projects, Areas, Resources, Archives.
 Archives as cold storage matches [[file:extras.org::*Archive][archive]] here.
 Areas / Resources are knowledge organization.
-GTD (inbox, next, waiting, someday) is a process a layout can echo.
+GTD (inbox, next, waiting, someday) is a process a layout can follow.
 [[https://www.orgroam.com/][org-roam]] is linked notes.
 [[https://protesilaos.com/emacs/denote][Denote]] filenames (date + identifier + slug)
  are a concrete recipe for [[file:extras.org::*File per item][file-per-item]].
