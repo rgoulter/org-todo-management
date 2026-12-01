@@ -53,8 +53,8 @@ If two of them cover the same situation
 | [[file:extras.org::*Overview file][Overview file]] | Outline that links to item files |
 | [[file:extras.org::*Inbox][Inbox]] | Untyped landing; classify later |
 | [[file:extras.org::*Archive][Archive]] | Cold storage; off the agenda |
-| [[file:extras.org::*Log][Log]] | Record as received; leave the body |
-| [[file:extras.org::*Frozen evidence][Frozen evidence]] | Immutable item kept for =id:= links |
+| [[file:extras.org::*Log][Log]] | Record as received; amendments in-document |
+| [[file:extras.org::*Frozen evidence][Frozen evidence]] | Snapshot kept for =id:= links; amendments in-document |
 | [[file:extras.org::*CREATED][CREATED]] | A creation stamp on the heading |
 | [[file:extras.org::*Lint][Lint]] | =org-lint=, plus optional schema checks |
 
