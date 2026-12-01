@@ -118,7 +118,7 @@ Same purpose, without an extra folder.
 
 A non-actionable heading in the main pool is already filed, as context.
 Inbox is still unclassified.
-A [[*Log][log]] extra keeps the body as received.
+A [[*Log][log]] extra records things as received.
 Skip inbox if items are classified when they are created;
  keep it if a landing zone is useful.
 
@@ -146,7 +146,7 @@ Until the item is archived, record state history in =LOGBOOK=
  and notes on the heading.
 After the move, open the archive directory (or =.org_archive=) to read it.
 
-If later tasks should link to an unmodified snapshot,
+If later tasks should link to a snapshot whose provenance is kept,
  that is [[*Frozen evidence][frozen evidence]], not archive.
 
 * Log
@@ -154,9 +154,12 @@ If later tasks should link to an unmodified snapshot,
 :ID: extra-log
 :END:
 
-An append-only record of something *as received*.
-Leave the body as it is;
- add new facts as new files (or new headings).
+A record of something *as received*.
+Prefer new facts as new files (or new headings);
+ if the body is revised in place instead,
+ record the amendment in the same file
+ (date, what changed, why)
+ so the received text stays identifiable.
 
 Use this for an incoming report to keep verbatim,
  or a snapshot of what was observed.
@@ -176,16 +179,19 @@ Prefer a short received record, then comments on the living item.
 :ID: extra-frozen-evidence
 :END:
 
-An item whose body is left unchanged,
- and that living tasks still refer to with =id:= links,
- for example a snapshot of the code on a given day.
-If it later turns out incomplete, write a new item
- rather than editing the old one.
+An item kept as a snapshot —
+ for example of the code on a given day —
+ that living tasks still refer to with =id:= links.
+If it later turns out incomplete, prefer writing a new item;
+ when editing in place instead, record the amendment
+ in the same item (date, what changed, why)
+ so the snapshot stays identifiable.
 
 Archive is off the agenda and rarely linked.
 Frozen evidence stays in the live link graph.
 The directory tends to accumulate files.
-Use this when later tasks should link to an unmodified snapshot.
+Use this when later tasks should link to a snapshot
+ whose provenance is kept.
 
 * CREATED
 :PROPERTIES:
